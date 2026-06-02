@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="ПУК/ПУК.vcxproj" Id="1a65d43e-1966-4023-9086-421a48c4cf8f" />
+</Solution>
