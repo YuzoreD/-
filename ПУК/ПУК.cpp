@@ -12,7 +12,7 @@ struct  item { // Структура - шаблон для предметов
     int damage; //урон
     int hp; //здоровье
     int id; // местонахождение
-    bool key; 
+    bool key;
 
 };
 
@@ -42,10 +42,10 @@ struct enemy { //шаблон для врагов
     int id;
 };
 
-   item resources[8]; //табличка для ресурсов
-   location loc[6]; //табличка для локаций
-   hero Mein;
-   enemy bos[3]; //табличка для врагов
+item resources[8]; //табличка для ресурсов
+location loc[6]; //табличка для локаций
+hero Mein;
+enemy bos[3]; //табличка для врагов
 
 void Init() { // функция данных
 
@@ -98,6 +98,127 @@ void Init() { // функция данных
 
 }
 
+
+
+void ShowInventory() { //Функция для просмотра инвентаря
+
+    cout << "\nИНВЕНТАРЬ\n";
+    if (Mein.invet.empty()) {
+        cout << "\nИнвентарь пуст\n";
+
+    }
+    else {
+        for (int i = 0; i < Mein.invet.size(); i++) {
+            cout << i + 1 << Mein.invet[i].name << Mein.invet[i].desc;
+        }
+    }
+}
+
+void ShowLocationItems(int LocIndex) { //Функция для просмотра предметов на локации
+    cout << "\nПредметы на локации\n";
+    if (loc[LocIndex].drope.empty()) {
+        cout << "\nНа локации нет предметов\n";
+    }
+    else {
+        for (int i = 0; i < loc[LocIndex].drope.size(); i++) {
+            cout << i + 1 << loc[LocIndex].drope[i].name << loc[LocIndex].desc;
+        }
+
+
+    }
+}
+
+void PickUpItem(int locIndex) { // Функции для подбора предмета
+    if (loc[locIndex].drope.empty()) {
+        cout << "Нечего подобрать!\n";
+
+        return;
+    }
+
+    ShowLocationItems(locIndex);
+
+    int chouce;
+
+    cout << "Выберите номер предмета для подбора (0 - отмена): ";
+    cin >> chouce;
+
+    if (chouce == 0) {
+        cout << "Подбор отменен.\n";
+
+        return;
+    }
+
+    if (chouce < 1 || chouce > loc[locIndex].drope.size()) {
+        cout << "Неверный номер предмета\n";
+
+        return;
+    }
+
+    // Добавляем предмет в инвентарь (=)
+    Mein.invet.push_back(loc[locIndex].drope[chouce - 1]);
+    cout << "Вы подобрали: " << loc[locIndex].drope[chouce - 1].name << "\n";
+
+    //Удаляем предмет с локации
+    loc[locIndex].drope.erase(loc[locIndex].drope.begin() + (chouce - 1));
+
+    //Применяем эффекты предмета
+
+    if (Mein.invet.back().hp > 0) {
+        Mein.hp + -Mein.invet.back().hp;
+        cout << "Здоровье увеличено на " << Mein.invet.back().hp << "! Текущее HP: " << Mein.hp << "\n";
+    }
+
+    if (Mein.invet.back().damage > 0) {
+        Mein.damage + -Mein.invet.back().damage;
+        cout << "Урон увеличен на " << Mein.invet.back().damage << "! Текущий урон: " << Mein.damage << "\n";
+    }
+}
+
+//Функции для выбрасывания предмета
+void DropItem(int locIndex) {
+    if (Mein.invet.empty()) {
+        cout << "Нечего выбрасывать!\n";
+
+        return;
+    }
+
+    ShowInventory();
+
+    int chouce;
+    cout << "Выберите номер предмета для выбрасывания (0 - отмена): ";
+    cin >> chouce;
+
+    if (chouce == 0) {
+        cout << "Выбрасывание отменено.\n";
+
+        return;
+    }
+
+    if (chouce < 1 || chouce > Mein.invet.size()) {
+        cout << "Неверный номер предмета! ";
+
+        return;
+    }
+
+    //Отменяем эффекты предмета
+    if (Mein.invet[chouce - 1].hp > 0) {
+        Mein.hp -= Mein.invet[chouce - 1].hp;
+        cout << "Здоровье уменьшено на " << Mein.invet[chouce - 1].hp << "\n";
+
+    }
+    if (Mein.invet[chouce - 1].damage > 0) {
+        Mein.damage -= Mein.invet[chouce - 1].damage;
+        cout << "Урон уменьшен на " << Mein.invet[chouce - 1].damage << "\n";
+    }
+
+    //Добавляем предмет на локацию
+    loc[locIndex].drope.push_back(Mein.invet[chouce - 1]);
+    cout << "Вы выбросили: " << Mein.invet[chouce - 1].name << "\n";
+
+    //Удаляем предмет из инвентаря
+    Mein.invet.erase(Mein.invet.begin() + (chouce - 1));
+}
+
 void Fight() { // отдельный код для боя героя с врагами
 
     for (int i = 0; i < 3; i++) { //Цикл для проверки каждого из врагов есть ли он с тобой на локации
@@ -135,72 +256,100 @@ void Fight() { // отдельный код для боя героя с враг
     }
 
 }
+
+enum Actions {
+    pike = 1,
+    drope = 2,
+    look = 3,
+    Move = 4,
+    defoult = 5
+
+};
+
 void TestAdventure() { //код для перехода по локациям
 
-   
-     int chouse;
+
+    int choice;
 
     while (true) { //цикл для нахождения героя на локации где он находится
 
-        for (int i = 0; i < 6; i++) {
+        cout << "\n========================================\n";
+        cout << "Вы находитесь на локации: " << loc[Mein.id - 1].name << "\n";
+        cout << loc[Mein.id - 1].desc << "\n";
+        cout << "Ваше HP: " << Mein.hp << " | Урон: " << Mein.damage << "\n";
+        cout << "========================================\n";
 
-            cout << loc[i].id << "\t" << loc[i].name << "\n"; // выводит локации
+        // Меню действий
+        cout << "\nДОСТУПНЫЕ ДЕЙСТВИЯ:\n";
+        cout << "1. Подобрать предмет\n";
+        cout << "2. Выбросить предмет\n";
+        cout << "3. Осмотреться\n";
+        cout << "4. Перейти на другую локацию\n";
+        cout << "Выберите действие: ";
 
-        }
+        cin >>
+            choice;
 
 
-        cout << "\n[Выберите номер локации на которую хотите пойти]\n";
-        cin >> chouse; // для ввода номера локации
 
-     
-        if (Mein.id + 1 == chouse || Mein.id - 1 == chouse) { // чтобы нельзя было перескочить больше чем на одну локацию
-
-          
-            Mein.id = chouse; // куда герой придет
-            cout << "\n[Вы перешли на другую локацию]\n";
-            cout << "Вы перешли на локацию:\t";
-            cout << loc[chouse - 1].name << "\n";
-            cout << loc[chouse - 1].desc << "\n";
-
-            Fight();
-        }
-        else if (Mein.id == chouse) {
-           
-            cout << "Вы уже находитесь на этой локации, выберете другую:\n";
-        }
-        else {
-           
-            cout << "Вы не можете попасть на данную локацию пока не посетите предыдущую\n";
-        }
-
-       
-       
-        enum move {pike,drope,look,defoult};
-        move action = defoult;
-
-        switch (action) {
+        switch (choice) {
         case pike:
-            {
-
+        {
+            PickUpItem(Mein.id - 1);
 
             break;
-            }
+        }
         case drope:
-            {
-
+        {
+            DropItem(Mein.id - 1);
 
             break;
-            }
+        }
         case look:
-            {
+        {
 
+            cout << "\n" << loc[Mein.id - 1].name << " - " << loc[Mein.id - 1].desc << "\n";
 
+            ShowLocationItems(Mein.id - 1);
 
             break;
+        }
+
+        case Move: {
+
+            cout << "\nДоступные локации:\n";
+            for (int i = 0; i < 6; i++) {
+                cout << loc[i].id << ". " << loc[i].name;
+                if (loc[i].id == Mein.id) {
+                    cout << " [вы здесь]";
+                }
+                cout << "\n";
             }
+
+            cout << "\nВыберите номер локации: ";
+            int moveChouce;
+            cin >> moveChouce;
+
+            if (moveChouce == Mein.id + 1 || moveChouce == Mein.id - 1) {
+
+                Mein.id = moveChouce;
+                cout << "Вы перешли на локацию: " << loc[moveChouce - 1].name << "\n";
+                Fight();
+            }
+            else if (moveChouce == Mein.id) {
+
+                cout << "Вы уже находитесь на этой локации.\n";
+
+            }
+            else {
+                cout << "Нельзя перейти так далеко!\n";
+            }
+            break;
+        }
 
         case defoult:
         {
+            cout << "Неверный выбор!\n";
             break;
         }
         }
@@ -219,4 +368,3 @@ int main()
     TestAdventure();
     // Написать систему инвентаря с поднятием, выкидыванием и просмотром предметов или прокомментириовать оставшийся код и написать комментарии для дальнейшего создания инвентаря
 }
-
