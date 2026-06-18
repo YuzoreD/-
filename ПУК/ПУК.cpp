@@ -186,7 +186,7 @@ void DropItem(int locIndex) {
 
     int chouce;
     cout << "Выберите номер предмета для выбрасывания (0 - отмена): ";
-    cin >> chouce;
+    cin >> chouce; //вписать выбор
 
     if (chouce == 0) {
         cout << "Выбрасывание отменено.\n";
@@ -287,21 +287,20 @@ void TestAdventure() { //код для перехода по локациям
         cout << "4. Перейти на другую локацию\n";
         cout << "Выберите действие: ";
 
-        cin >>
-            choice;
+        cin >> choice;
 
 
 
-        switch (choice) {
+        switch (choice) { //Действие героя
         case pike:
         {
-            PickUpItem(Mein.id - 1);
+            PickUpItem(Mein.id - 1); //Функция для подбора предмета
 
             break;
         }
         case drope:
         {
-            DropItem(Mein.id - 1);
+            DropItem(Mein.id - 1); //Функция для выбрасывания предмета
 
             break;
         }
@@ -310,12 +309,12 @@ void TestAdventure() { //код для перехода по локациям
 
             cout << "\n" << loc[Mein.id - 1].name << " - " << loc[Mein.id - 1].desc << "\n";
 
-            ShowLocationItems(Mein.id - 1);
+            ShowLocationItems(Mein.id - 1); //Функция для просмотра предмета на локации
 
             break;
         }
 
-        case Move: {
+        case Move: { //Функция для перемещения по локации
 
             cout << "\nДоступные локации:\n";
             for (int i = 0; i < 6; i++) {
@@ -347,7 +346,7 @@ void TestAdventure() { //код для перехода по локациям
             break;
         }
 
-        case defoult:
+        case defoult: //Если ничего не выбрали
         {
             cout << "Неверный выбор!\n";
             break;
